@@ -144,6 +144,14 @@ extension PostComposition {
       return result
    }
 
+   /// The title to give the suggester as the author's own: only one the user typed
+   /// (`edited` contains `.title`) and only when the fields are not all being rewritten.
+   /// A title from an earlier suggestion is left out, or the model would anchor on it
+   /// and ignore later changes to the text.
+   public func authorTitle(edited: Set<PostDetailField>, overwrite: Bool) -> String {
+      !overwrite && edited.contains(.title) ? title : ""
+   }
+
    /// The composition with details from `suggester` filled into its blank detail fields.
    /// Details are a convenience: when the suggester fails the composition is returned
    /// unchanged (the rules fill blanks when it is sent) and the failure is logged.

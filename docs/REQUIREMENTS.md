@@ -99,7 +99,7 @@ decided v2 only: the v1 client and mock are removed.
 2. Author: picker, default the account's author (above).
 3. Site: a blog belongs to a site (`blog.siteId`); uploaded media belong to the public site and the
    server refuses a featured image from another site, so blog, site and media agree.
-4. Phone model: not confirmed; without Apple Intelligence the rules fill the same fields (ADR-0010).
+4. Phone model: iPhone 17 Pro Max (owner, 2026-10-14), so suggestions come from the on-device model; elsewhere the rules fill the same fields (ADR-0010).
 
 ## Non-goals (v1)
 

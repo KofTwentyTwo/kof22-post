@@ -30,7 +30,7 @@
       /// every field; otherwise only fields the user has not edited are filled.
       public func suggest(overwrite: Bool) async {
          let body = composition.body.trimmingCharacters(in: .whitespacesAndNewlines)
-         guard body.count >= Self.minimumSuggestBodyLength || !composition.title.isEmpty else {
+         guard body.count >= Self.minimumSuggestBodyLength || !composition.authorTitle(edited: editedDetails, overwrite: overwrite).isEmpty else {
             if overwrite { suggestionError = "Write a little more first." }
             return
          }
@@ -39,7 +39,8 @@
          defer { isSuggesting = false }
          do {
             let details = try await suggester.suggest(
-               body: composition.body, title: composition.title, tags: composition.tags, blog: blogName, location: composition.locationLabel)
+               body: composition.body, title: composition.authorTitle(edited: editedDetails, overwrite: overwrite), tags: composition.tags,
+               blog: blogName, location: composition.locationLabel)
             guard !Task.isCancelled else { return }
             apply(details, overwrite: overwrite)
          }

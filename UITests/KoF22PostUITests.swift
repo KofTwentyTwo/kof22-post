@@ -18,6 +18,8 @@ final class KoF22PostUITests: XCTestCase {
    private static let sendTimeout: TimeInterval = 15
    /// Brief wait for the optional "Send now" button after going back online.
    private static let sendNowTimeout: TimeInterval = 3
+   /// More characters than the details test's first text, to delete all of it.
+   private static let longTextLength = 120
    /// Upper bound on swipes while looking for a control in a lazy Form.
    private static let maxScrolls = 5
 
@@ -112,6 +114,25 @@ final class KoF22PostUITests: XCTestCase {
       let name = app.textFields["compose.detail.name"]
       XCTAssertTrue(name.waitForExistence(timeout: Self.standardTimeout))
       XCTAssertFalse((name.value as? String ?? "").isEmpty)
+      let title = app.textFields["compose.detail.title"]
+      XCTAssertTrue(title.waitForExistence(timeout: Self.standardTimeout))
+      let firstTitle = title.value as? String ?? ""
+
+      ///////////////////////////////////////////////////////////////
+      // Rewrite the text about something else: Suggest must use    //
+      // the new text, not the title it suggested the first time.  //
+      ///////////////////////////////////////////////////////////////
+      let body = app.textViews["compose.body"]
+      reveal(body)
+      body.tap()
+      body.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: Self.longTextLength))
+      body.typeText("Baked sourdough bread with rye flour and a long overnight proof in the fridge.")
+      let suggest = app.buttons["compose.suggest"]
+      reveal(suggest)
+      suggest.tap()
+      let changed = NSPredicate(format: "value != %@ AND value != %@", firstTitle, "")
+      let rewritten = XCTNSPredicateExpectation(predicate: changed, object: title)
+      XCTAssertEqual(XCTWaiter().wait(for: [rewritten], timeout: Self.standardTimeout), .completed)
       let status = app.segmentedControls["compose.status"]
       reveal(status)
       status.buttons["Draft"].tap()
@@ -122,7 +143,7 @@ final class KoF22PostUITests: XCTestCase {
       XCTAssertTrue(app.staticTexts["Sent"].waitForExistence(timeout: Self.sendTimeout))
 
       tab("Posts")
-      let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Rebuilt the shed roof")).firstMatch
+      let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Baked sourdough bread")).firstMatch
       XCTAssertTrue(row.waitForExistence(timeout: Self.standardTimeout))
       row.tap()
       XCTAssertTrue(app.staticTexts["Featured"].waitForExistence(timeout: Self.standardTimeout))

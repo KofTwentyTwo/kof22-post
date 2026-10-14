@@ -70,6 +70,14 @@ import Testing
 
 /// Suggested details: cleaning, clipping and writing them into a composition.
 @Suite struct PostDetailsTests {
+   @Test func onlyATypedTitleIsPassedAsTheAuthorsOwn() {
+      let composition = PostComposition(title: "Suggested earlier", body: "New text")
+      #expect(composition.authorTitle(edited: [], overwrite: false).isEmpty)
+      #expect(composition.authorTitle(edited: [.title], overwrite: false) == "Suggested earlier")
+      #expect(composition.authorTitle(edited: [.title], overwrite: true).isEmpty)
+      #expect(composition.authorTitle(edited: [.name], overwrite: false).isEmpty)
+   }
+
    /// A suggester that answers fixed details or fails.
    struct FixedSuggester: PostDetailSuggesting {
       /// What to answer, or nil to fail.
