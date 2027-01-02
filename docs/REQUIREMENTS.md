@@ -8,9 +8,9 @@ Status: draft for owner review (2026-10-11). Supersedes `BRIEF.md` where they di
 |---|----------|----------|
 | 1-4 | Backend shape, idempotency/ETag, upload flow, mock | Follow the real Site API v1 in Website-Backend (`siteapi/authoring/*`, `openapi-extensions.yaml`). It already defines everything the brief expected: idempotency keys, ETag/If-Match, cursor pagination, error envelope, presigned S3 uploads. Mock = in-process implementation of that contract, used until `api.kof22.com` is live. |
 | 5 | OAuth client | Use the values the backend documents: public client `kof22-post-ios`, issuer `https://auth.kof22.com/application/o/kof22-post-ios/`, redirect `com.kof22.post://oauth/callback`. Owner still to confirm the Authentik provider exists. |
-| 6 | Apple team / bundle IDs | New Apple ID later. Bundle IDs `com.kof22.post` (+ `.share`, `.widgets`), App Group `group.com.kof22.post`. Team set locally in `Config/Local.xcconfig`. |
+| 6 | Apple team / bundle IDs | james@kof22.com on team UC9R3P8ZUU. Bundle IDs `com.kof22.post` (+ `.share`, `.widgets`), App Group `group.com.kof22.post`. Team pinned in `Config/Base.xcconfig`. |
 | 7 | Deployment target | iOS 27 only (Xcode 27). |
-| 8 | CI | Run Apple checks on Grogu through Gitea. Keep signing and TestFlight uploads in a separately authorized protected workflow on Grogu. |
+| 8 | CI | Run Apple builds and tests only on Grogu. Gitea runs headless checks on pushes. Run UI tests in a Grogu desktop session before merging. Use the protected Grogu job for approved releases. Keep Xcode Cloud disabled. |
 | 9 | Generator mode | Generated client committed to the repo; `make generate` regenerates. No build-plugin trust prompts in Xcode or CI. |
 | 10 | Markdown preview | Textual 0.5.0 (MIT, successor of MarkdownUI). |
 | 11 | Max photos | No app limit; the server's `limits.maxPhotosPerPost` (20) applies. |

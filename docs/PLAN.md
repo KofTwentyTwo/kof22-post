@@ -13,7 +13,7 @@ Each phase ends with something that runs on the iPhone (Mock mode until `api.kof
 - Share Extension, Post to Field Notes and New Field Note intents, Control, widget.
 - Tests: 47 Swift Testing unit tests, 5 XCUITests.
 
-**Try it:** set your team in `Config/Local.xcconfig`, `make project`, run on the phone, "Sign in (mock)".
+**Try it:** `make project`, run on the phone, "Sign in (mock)".
 
 ## Phase 2: Live API
 
@@ -27,12 +27,10 @@ Blocked on the Authentik `kof22-post-ios` provider (discovery URL 404).
 ## Phase 3: Distribution and CI (in progress 2026-10-12)
 
 - Done: Apple team UC9R3P8ZUU; App Store Connect app "KoF22 Postr" (com.kof22.post);
-  Xcode Cloud workflow "Default": on changes to `main`, Archive (iOS) with TestFlight
-  (Internal Testing) and the TestFlight Internal Testing post-action to the "Owner"
-  group (automatic distribution). GitHub Actions runs the full gates on every push/PR.
-- Open: backend `SITE_API_IOS_APP_IDS=UC9R3P8ZUU.com.kof22.post` for the AASA
-  universal-link callback; remove the redundant "Build - iOS" action from the
-  Xcode Cloud workflow.
+  Xcode Cloud workflow "Default" disabled on 2027-01-01. Run builds and tests
+  only on Grogu. TestFlight delivery requires a separate approved protected job.
+- Verify the backend `SITE_API_IOS_APP_IDS=UC9R3P8ZUU.com.kof22.post` setting for
+  the AASA universal-link callback.
 
 ## Phase 4: Upload robustness
 

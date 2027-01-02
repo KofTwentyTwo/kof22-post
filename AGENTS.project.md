@@ -59,14 +59,16 @@ This repository follows the KofTwentyTwo standards v1.0.0
 
 ## Open decisions (ask the owner, do not assume)
 
-- Apple Developer team: a new Apple ID will be created before release. Bundle
-  IDs are `com.kof22.post`, `.share`, `.widgets`; App Group `group.com.kof22.post`.
 - Authentik provider `kof22-post-ios` (redirect `com.kof22.post://oauth/callback`)
   is documented by the API but its discovery URL returned 404 on 2026-10-11.
 
 Settled decisions are in the table at the top of `docs/REQUIREMENTS.md`.
 
 ## Build and test
+
+Build and test only on Grogu. Keep Xcode Cloud disabled. Use the protected
+Grogu workflow for approved releases. The release account is james@kof22.com
+on team `UC9R3P8ZUU`, pinned in `Config/Base.xcconfig`.
 
 - `project.yml` is the source of truth; run `make project` (XcodeGen) after
   adding files or targets. The generated `KoF22Post.xcodeproj` is committed.

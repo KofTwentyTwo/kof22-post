@@ -1,6 +1,4 @@
-// Shared build settings. The Apple Developer team is public information (it is
-// embedded in every signed build) and Xcode Cloud only sees committed settings.
-// Override locally in Config/Local.xcconfig (git-ignored) if you sign with another team.
-DEVELOPMENT_TEAM = UC9R3P8ZUU
+// Keep the publishing team fixed after local build settings.
 CODE_SIGN_STYLE = Automatic
 #include? "Local.xcconfig"
+DEVELOPMENT_TEAM = UC9R3P8ZUU

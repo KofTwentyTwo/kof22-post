@@ -21,11 +21,14 @@ operations, used by App Review and the tests. See `docs/PLAN.md`.
 
 ## Install
 
-[Gitea CI](.gitea/workflows/build.yaml) checks formatting, lint, core coverage,
+[Gitea CI](.gitea/workflows/build.yaml) checks formatting, lint, core coverage
 and the unsigned simulator build on Grogu. Run UI tests separately in a
 Grogu worker session with a desktop before merging. Branch builds never publish.
-TestFlight distribution requires an authorized protected release job on Grogu.
-Verify the upload in App Store Connect before announcing availability.
+
+Use the protected Grogu workflow for approved TestFlight uploads to **KoF22 Postr**.
+Use the protected release account for the app, share extension and widgets.
+Keep release keys out of worker builds. Verify the upload in App Store Connect
+before announcing availability. Install approved builds through TestFlight.
 
 App Store submission: metadata, screenshots, privacy answers and review notes are in
 [docs/app-store/metadata.md](docs/app-store/metadata.md); the
@@ -50,9 +53,7 @@ Toolchain: macOS with Xcode 27 (Swift 6.4, iOS 27 SDK), XcodeGen, SwiftLint.
 Dependencies are Swift packages resolved by Xcode from `Packages/KoF22Kit/Package.resolved`.
 
 1. Use the managed Grogu toolchain. Check XcodeGen, SwiftLint, pre-commit and Gitleaks.
-2. `make project`. The Apple Developer team (UC9R3P8ZUU) is set in
-   `Config/Base.xcconfig`; to sign with another team, put `DEVELOPMENT_TEAM = <id>` in
-   `Config/Local.xcconfig` (git-ignored).
+2. `make project`. Keep team `UC9R3P8ZUU` in `Config/Base.xcconfig`.
 3. Open `KoF22Post.xcodeproj` and run the `KoF22Post` scheme on your phone, or
    `make build` for the simulator.
 4. `pre-commit install --hook-type pre-commit --hook-type commit-msg` once per clone.
@@ -85,8 +86,9 @@ openapi/          pinned Site API spec + generator config
 scripts/          spec assembly/update, icon renderer
 Tools/OpenAPIGen  pins the swift-openapi-generator CLI
 UITests/          XCUITests
-Config/           shared xcconfig (Local.xcconfig for your team is git-ignored)
-.github/          CI workflows, Dependabot, CODEOWNERS, PR template
+Config/           shared xcconfig (git-ignored Local.xcconfig for non-team settings)
+.gitea/           Gitea CI workflows
+.github/          GitHub workflows, Dependabot, CODEOWNERS, PR template
 docs/             brief, requirements, design, plan, standards conformance
 docs/adr/         architecture decision records
 docs/security/    threat model, assurance record
@@ -95,5 +97,5 @@ docs/security/    threat model, assurance record
 ## Secrets
 
 None are committed. OAuth uses the public native client `kof22-post-ios` with
-PKCE, so there is no client secret. Your team ID lives only in the git-ignored
-`Config/Local.xcconfig`.
+PKCE, so there is no client secret. Team `UC9R3P8ZUU` is pinned in
+`Config/Base.xcconfig` after local settings.

@@ -27,7 +27,7 @@ submit normally. TestFlight keeps working either way.
 | Support URL | `https://github.com/KofTwentyTwo/kof22-post/blob/main/docs/support.md` |
 | Marketing URL | `https://www.kof22.com` |
 | Copyright | `2026 James Maes` |
-| Version | `1.0.0` (`MARKETING_VERSION`); build numbers come from Xcode Cloud |
+| Version | `1.0.0` (`MARKETING_VERSION`); use the approved Grogu build number |
 
 ## Version 1.0.0 text
 
@@ -171,13 +171,13 @@ Free, all territories (or only where you want it). No in-app purchases.
 - Usage descriptions for Photos, Camera and Location.
 - Privacy policy and support links in Settings.
 - Version 1.0.0 shared by the app and both extensions.
-- Signing: Xcode Cloud cloud-managed App Store distribution; no local profiles needed.
+- Signing: use team `UC9R3P8ZUU` on Grogu with distinct store profiles for the app, share extension and widgets.
 - iPhone only (`TARGETED_DEVICE_FAMILY` 1 on every target).
 
 ## Build for submission
 
 A build archived with "TestFlight (Internal Testing Only)" cannot be attached to an App
 Store version (App Store Connect: "The specified pre-release build could not be added").
-The Xcode Cloud workflow's Archive action must use the distribution preparation
-"TestFlight and App Store". Then pick that build under the version's Build section.
+On Grogu, prepare the approved archive for TestFlight and the App Store.
+Select the processed build under the version's Build section.
 - Zero build warnings; tests and coverage gates green.
