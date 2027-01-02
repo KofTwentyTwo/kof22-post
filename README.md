@@ -21,10 +21,9 @@ operations, used by App Review and the tests. See `docs/PLAN.md`.
 
 ## Install
 
-Builds reach the owner's iPhone through **TestFlight**: Xcode Cloud archives `main`
-with cloud signing and uploads to App Store Connect (app "KoF22 Postr"), and the
-TestFlight app installs it. `ci_scripts/ci_post_clone.sh` prepares the Xcode Cloud
-build. You can also build from source onto a connected iPhone (below).
+Use Grogu for builds, tests and approved TestFlight uploads to **KoF22 Postr**.
+Use the protected release account for the app, share extension and widgets.
+Install approved builds through TestFlight. Keep release keys out of worker builds.
 
 App Store submission: metadata, screenshots, privacy answers and review notes are in
 [docs/app-store/metadata.md](docs/app-store/metadata.md); the
@@ -49,9 +48,7 @@ Toolchain: macOS with Xcode 27 (Swift 6.4, iOS 27 SDK), XcodeGen, SwiftLint.
 Dependencies are Swift packages resolved by Xcode from `Packages/KoF22Kit/Package.resolved`.
 
 1. `brew install xcodegen swiftlint pre-commit gitleaks`
-2. `make project`. The Apple Developer team (UC9R3P8ZUU) is set in
-   `Config/Base.xcconfig`; to sign with another team, put `DEVELOPMENT_TEAM = <id>` in
-   `Config/Local.xcconfig` (git-ignored).
+2. `make project`. Keep team `UC9R3P8ZUU` in `Config/Base.xcconfig`.
 3. Open `KoF22Post.xcodeproj` and run the `KoF22Post` scheme on your phone, or
    `make build` for the simulator.
 4. `pre-commit install --hook-type pre-commit --hook-type commit-msg` once per clone.
@@ -84,7 +81,7 @@ openapi/          pinned Site API spec + generator config
 scripts/          spec assembly/update, icon renderer
 Tools/OpenAPIGen  pins the swift-openapi-generator CLI
 UITests/          XCUITests
-Config/           shared xcconfig (Local.xcconfig for your team is git-ignored)
+Config/           shared xcconfig (git-ignored Local.xcconfig for non-team settings)
 .github/          CI workflows, Dependabot, CODEOWNERS, PR template
 docs/             brief, requirements, design, plan, standards conformance
 docs/adr/         architecture decision records
@@ -94,5 +91,5 @@ docs/security/    threat model, assurance record
 ## Secrets
 
 None are committed. OAuth uses the public native client `kof22-post-ios` with
-PKCE, so there is no client secret. Your team ID lives only in the git-ignored
-`Config/Local.xcconfig`.
+PKCE, so there is no client secret. Team `UC9R3P8ZUU` is pinned in
+`Config/Base.xcconfig` after local settings.
