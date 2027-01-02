@@ -5,8 +5,7 @@ KoF22 Post adopts the [KofTwentyTwo standards](https://github.com/KofTwentyTwo/s
 plus `K22-REPO-01`–`05` is mandatory, the rest is SHOULD. The owner asked for the full
 standards, so SHOULD items are implemented too unless listed below.
 
-The repository is public since 2026-10-12 (owner decision, so CI gets GitHub-hosted
-macOS runners without the private-repository minute multiplier). It has no releases
+The repository has been public since 2026-10-12. Apple CI runs only on Grogu. It has no releases
 yet; it moves to the Product tier before its first public release, which brings the
 OpenSSF Best Practices badge (K22-REPO-12) and Scorecard (K22-CI-24, K22-REPO-11).
 
@@ -25,17 +24,23 @@ Last reviewed: 2026-10-11, by James Maes with Claude Opus 5.5. Checked with
 | Tests and coverage | K22-TEST-01, -02, -10, -20, -22, -24 | `make test`, `make coverage` (100% lines of `Sources/KoF22Kit`), `KOF22_DATA_DIR` override for tests |
 | Secrets | K22-REPO-04, K22-CI-20 | gitleaks in pre-commit and CI; reviewed false positive in `.gitleaksignore` |
 | Dependencies | K22-REPO-09, K22-DEP-01, -11, -20 | `Package.resolved` committed, exact/tight pins, Dependabot with cooldown, ADR-0004 |
-| CI | K22-CI-01–23 | `.github/workflows/` (pr-gates, security, codeql via the standards' reusable workflows pinned by SHA; ci for Swift) |
+| CI | K22-CI-01–23 | `.gitea/workflows/build.yaml` for shared gates, security and Grogu verification |
 | Decisions and threat model | K22-SDLC-02, -03 | `docs/adr/`, `docs/security/threat-model.md` |
 | Repository files | K22-REPO-01–08 | `LICENSE`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS` |
 | AI provenance | K22-AI-02, K22-AGENT-40 | Commits signed (`-S`), signed off (`-s`) and carry `Co-Authored-By` for AI-assisted work |
+
+## Delivery
+
+Follow [the repository guide](../AGENTS.md) for topic branches and review.
+Verify branch protection in Gitea before relying on enforcement.
+The archived GitHub checks are historical. Confirm equivalent dependency
+review and Actions CodeQL results separately. A missing result is a gap.
+The existing Swift exception does not waive other checks.
 
 ## Owner-approved deviations
 
 | Requirement | Deviation | Decision | Ends |
 | --- | --- | --- | --- |
-| K22-AI-10, K22-SDLC-10, -12, -16 | Work is committed directly to `main` (locally) instead of topic branches and pull requests; `no-commit-to-branch` is not in the pre-commit hooks | James Maes, 2026-10-11 | At the first published version; then GitHub Flow with pull requests |
-| K22-REPO-20, K22-CI-01 (ruleset) | `protect-main` is not enabled yet because it would block the agreed direct work on `main`; `protect-release-tags` is active | Follows from the row above | Same |
 | K22-CI-22 (Swift) | CodeQL analyzes the workflows only; Swift analysis is paused because CodeQL's tracer cannot load compiler macro plugins on the Xcode 27 runner image (issue #1). Compensating controls: SwiftLint `--strict`, warnings as errors, 100% line coverage on KoF22Kit, gitleaks, Trivy and OSV | James Maes, 2026-10-12 | When CodeQL or the GA Xcode 27 image supports it |
 | K22-REPO-32 (SHOULD) | Actions policy allows all actions: the shared standards security workflow uses `docker://` container steps that a selected-actions policy rejects (startup failure). Compensating control: GitHub's "require actions to be pinned to a full-length commit SHA" is on, and zizmor/actionlint gate every workflow change | James Maes, 2026-10-12 (same setting as the standards repository itself) | When the shared workflow can run under a selected-actions policy |
 
@@ -48,7 +53,6 @@ audit needs them recorded there (`K22-AGENT-04`).
 | --- | --- | --- |
 | K22-REPO-42 | Not applicable while Internal (the inventory lists Product repositories); add the repository to `MAINTAINERS.md` when it moves to Product. The checker's FAIL here is reported upstream (standards#38) | At the Product move |
 | K22-SEC-60 | Off-GitHub backup: confirm the weekly backup includes this repository now that it is on GitHub | Owner |
-| K22-CI-01 (runner) | `ci.yml` and `codeql.yml` run on the `xcode-27` runner image (a GitHub preview image); move to the GA label when it ships | First CI run |
 | Upstream | Swift configuration and checker fixes reported in KofTwentyTwo/standards#38 | Standards maintainers |
 
 ## Narrow suppressions

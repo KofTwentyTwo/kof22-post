@@ -11,22 +11,25 @@ AI agents working with him.
 
 ## Setup
 
-Prerequisites: macOS with Xcode 27 (Swift 6.4, iOS 27 SDK and simulator), plus
-`brew install xcodegen swiftlint pre-commit gitleaks`.
+Use Grogu with Xcode 27, Swift 6.4, the iOS 27 SDK and simulator, XcodeGen,
+SwiftLint, pre-commit and Gitleaks. Report missing managed tools. Do not
+install packages in agent sessions.
 
 ```sh
 make project        # generate KoF22Post.xcodeproj from project.yml
 make build          # build the app for the iPhone 18 Pro simulator
 make test-kit       # unit tests (swift test, macOS, no simulator)
 make coverage       # unit tests plus the 100% line-coverage gate on KoF22Kit
-make sim-boot       # boot the iPhone 18 Pro simulator and wait (CI does this first)
+make sim-boot       # boot the iPhone 18 Pro simulator and wait on the worker
 make test-ui        # XCUITests against the in-process mock API
 make format         # rewrite Swift files with swift-format
 make format-check   # fail on unformatted Swift files
 make lint           # SwiftLint --strict
 ```
 
-These are the same commands CI runs (`.github/workflows/ci.yml`).
+The [Gitea build](.gitea/workflows/build.yaml) runs the headless checks on Grogu.
+Use a Grogu worker desktop session for the required mock UI tests.
+Record the results against the candidate before merging.
 
 Install the git hooks once per clone. They run the same secret, workflow, format,
 lint and commit-message checks CI does:
@@ -37,8 +40,7 @@ pre-commit install --hook-type pre-commit --hook-type commit-msg
 
 ## Workflow
 
-Until the first published version, work happens directly on `main` (owner decision,
-2026-10-11; see the README). After that, the standard GitHub Flow applies:
+Use a topic branch and a Gitea pull request for every change.
 
 1. Branch from `main` with a short-lived topic branch named `<type>/<short-description>`,
    for example `feat/export-csv` or `fix/42-crash-on-empty-folder`.
@@ -67,6 +69,10 @@ Until the first published version, work happens directly on `main` (owner decisi
   hand: run `make generate` or `make update-spec`.
 
 ## Checks that gate a merge
+
+The table records the original check names. Match them to current Gitea
+results. Keep every required check and the documented Swift exception.
+Record any missing check as a blocker until it is qualified or waived.
 
 | Check | What it verifies |
 | --- | --- |

@@ -21,10 +21,11 @@ operations, used by App Review and the tests. See `docs/PLAN.md`.
 
 ## Install
 
-Builds reach the owner's iPhone through **TestFlight**: Xcode Cloud archives `main`
-with cloud signing and uploads to App Store Connect (app "KoF22 Postr"), and the
-TestFlight app installs it. `ci_scripts/ci_post_clone.sh` prepares the Xcode Cloud
-build. You can also build from source onto a connected iPhone (below).
+[Gitea CI](.gitea/workflows/build.yaml) checks formatting, lint, core coverage,
+and the unsigned simulator build on Grogu. Run UI tests separately in a
+Grogu worker session with a desktop before merging. Branch builds never publish.
+TestFlight distribution requires an authorized protected release job on Grogu.
+Verify the upload in App Store Connect before announcing availability.
 
 App Store submission: metadata, screenshots, privacy answers and review notes are in
 [docs/app-store/metadata.md](docs/app-store/metadata.md); the
@@ -48,7 +49,7 @@ URLs App Store Connect links to.
 Toolchain: macOS with Xcode 27 (Swift 6.4, iOS 27 SDK), XcodeGen, SwiftLint.
 Dependencies are Swift packages resolved by Xcode from `Packages/KoF22Kit/Package.resolved`.
 
-1. `brew install xcodegen swiftlint pre-commit gitleaks`
+1. Use the managed Grogu toolchain. Check XcodeGen, SwiftLint, pre-commit and Gitleaks.
 2. `make project`. The Apple Developer team (UC9R3P8ZUU) is set in
    `Config/Base.xcconfig`; to sign with another team, put `DEVELOPMENT_TEAM = <id>` in
    `Config/Local.xcconfig` (git-ignored).

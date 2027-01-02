@@ -1,0 +1,32 @@
+---
+################################################
+# Copyright (c) 2027 James Maes (KofTwentyTwo) #
+# SPDX-License-Identifier: MIT                 #
+################################################
+name: build
+"on":
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/pr-gates.yaml@cf4cd9e78cb82b3b59ca3aab1d2d23693b1e8dec # v1
+
+  security:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/security.yaml@cf4cd9e78cb82b3b59ca3aab1d2d23693b1e8dec # v1
+    with:
+      runner-labels: xcode-27
+
+  apple:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/macos.yaml@cf4cd9e78cb82b3b59ca3aab1d2d23693b1e8dec # v1
+    with:
+      commands: |
+        xcodebuild -version | grep -E '^Xcode 27([.]|$)'
+        test "$(swiftlint version)" = 0.65.1
+        make format-check
+        make lint
+        make coverage
+        make build-ci

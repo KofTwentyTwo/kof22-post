@@ -10,7 +10,7 @@ Status: draft for owner review (2026-10-11). Supersedes `BRIEF.md` where they di
 | 5 | OAuth client | Use the values the backend documents: public client `kof22-post-ios`, issuer `https://auth.kof22.com/application/o/kof22-post-ios/`, redirect `com.kof22.post://oauth/callback`. Owner still to confirm the Authentik provider exists. |
 | 6 | Apple team / bundle IDs | New Apple ID later. Bundle IDs `com.kof22.post` (+ `.share`, `.widgets`), App Group `group.com.kof22.post`. Team set locally in `Config/Local.xcconfig`. |
 | 7 | Deployment target | iOS 27 only (Xcode 27). |
-| 8 | CI | Recommendation: Xcode Cloud once the Apple ID exists (signing + TestFlight built in, 25 free hours a month). The repo is private and personal, where GitHub Actions macOS minutes count 10×. Until then `make test` locally. |
+| 8 | CI | Run Apple checks on Grogu through Gitea. Keep signing and TestFlight uploads in a separately authorized protected workflow on Grogu. |
 | 9 | Generator mode | Generated client committed to the repo; `make generate` regenerates. No build-plugin trust prompts in Xcode or CI. |
 | 10 | Markdown preview | Textual 0.5.0 (MIT, successor of MarkdownUI). |
 | 11 | Max photos | No app limit; the server's `limits.maxPhotosPerPost` (20) applies. |
