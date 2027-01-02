@@ -12,6 +12,7 @@ only when current, cleared and green with all required approvals.
 ## Commands
 
 Run Apple checks only on Grogu. Keep simulator tests on mock data.
+Check the separate Actions CodeQL job and dependency review before merging.
 
 ```bash
 make format-check && make lint && make coverage

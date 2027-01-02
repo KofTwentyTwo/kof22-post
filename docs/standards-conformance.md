@@ -33,8 +33,12 @@ Last reviewed: 2026-10-11, by James Maes with Claude Opus 5.5. Checked with
 
 Follow [the repository guide](../AGENTS.md) for topic branches and review.
 Verify branch protection in Gitea before relying on enforcement.
-The archived GitHub checks are historical. Confirm equivalent dependency
-review and Actions CodeQL results separately. A missing result is a gap.
+The Gitea `actions-codeql` job runs the security-extended suite on scratch
+copies of active and archived workflows. It checks the source archive and
+blocks findings at severity 7.0 or above. Confirm this result separately
+from actionlint and zizmor. Compare dependencies against the current base,
+check licenses and link the vulnerability scan. Record the review in the PR.
+Missing evidence blocks merge.
 The existing Swift exception does not waive other checks.
 
 ## Owner-approved deviations

@@ -20,6 +20,72 @@ jobs:
     with:
       runner-labels: xcode-27
 
+  actions-codeql:
+    uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/lint.yaml@cf4cd9e78cb82b3b59ca3aab1d2d23693b1e8dec # v1
+    with:
+      commands: |
+        set -euo pipefail
+        export TMPDIR=/var/tmp
+        work=$(mktemp -d)
+        trap 'rm -rf -- "$work"' EXIT
+        out="$work/source/.github/workflows"
+        mkdir -p "$out"
+
+        # CodeQL discovers GitHub paths. Mirror the shared scanner's Gitea translation.
+        shopt -s nullglob
+        for forge in github gitea; do
+          files=(."$forge"/workflows/*.yml ."$forge"/workflows/*.yaml)
+          [[ "$forge" == github || ${#files[@]} -gt 0 ]]
+          for file in "${files[@]}"; do
+            [[ -f "$file" && ! -L "$file" ]]
+            sed -E \
+              -e 's#^([[:space:]-]*uses:[[:space:]]*)self:#\1#' \
+              -e 's#^([[:space:]-]*uses:[[:space:]]*[^[:space:]]*)/\.gitea/workflows/#\1/.github/workflows/#' \
+              "$file" > "$out/$forge-${file##*/}"
+          done
+        done
+
+        cd "$work"
+        curl --proto '=https' --proto-redir '=https' -fLsS --retry 3 --connect-timeout 25 --max-time 600 \
+          -o bundle.tar.gz https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-linux64.tar.gz
+        echo '3305b7323394d5a0e31b1804bdb6869ecb79417d14b8a7d1ae66e5fdc347ff60  bundle.tar.gz' | sha256sum --check --strict
+        tar --no-same-owner -xzf bundle.tar.gz
+        codeql/codeql database create db --language=actions --source-root="$work/source" --threads=2 --ram=2048
+        codeql/codeql database analyze db codeql/actions-queries:codeql-suites/actions-security-extended.qls \
+          --threads=2 --ram=2048 --format=sarifv2.1.0 --output=actions.sarif
+
+        python3 -I - <<'PY'
+        import json
+        from pathlib import Path
+        from zipfile import ZipFile
+
+        expected = {path.name for path in Path("source/.github/workflows").iterdir()}
+        with ZipFile("db/src.zip") as archive:
+           extracted = {Path(name).name for name in archive.namelist()}
+        if not expected or not expected <= extracted:
+           raise SystemExit("Incomplete workflow extraction")
+
+        report = json.loads(Path("actions.sarif").read_text())
+        run, = report["runs"]
+        invocation, = run["invocations"]
+        tool = run["tool"]
+        rules = {}
+        for component in [tool["driver"], *tool.get("extensions", [])]:
+           for rule in component.get("rules", []):
+              rules[rule["id"]] = rule
+        if report["version"] != "2.1.0" or tool["driver"]["name"] != "CodeQL" or invocation["executionSuccessful"] is not True:
+           raise SystemExit("Incomplete Actions analysis")
+        if not rules or not isinstance(run["results"], list):
+           raise SystemExit("Incomplete Actions analysis")
+        for result in run["results"]:
+           rule = rules[result["ruleId"]]
+           severity = float(rule["properties"]["security-severity"])
+           print(rule["id"], severity)
+           if not 0 <= severity < 7:
+              raise SystemExit("Blocking Actions finding")
+        print(f"Checked {len(expected)} workflows with {len(rules)} rules")
+        PY
+
   apple:
     uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/macos.yaml@cf4cd9e78cb82b3b59ca3aab1d2d23693b1e8dec # v1
     with:
